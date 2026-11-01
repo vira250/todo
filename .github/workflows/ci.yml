@@ -100,4 +100,6 @@ jobs:
           provenance: false
 
       - name: Log pipeline completion
-        run: echo "Pipeline execution successfully completed for commit ${{ github.sha }}"
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+        run: echo "Pipeline execution successfully completed for commit ${COMMIT_SHA}"
