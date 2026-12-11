@@ -98,8 +98,3 @@ jobs:
             ${{ env.IMAGE_NAME }}:${{ github.sha }}
             ${{ env.IMAGE_NAME }}:latest
           provenance: false
-
-      - name: Log pipeline completion
-        env:
-          COMMIT_SHA: ${{ github.sha }}
-        run: echo "Pipeline execution successfully completed for commit ${COMMIT_SHA}"
