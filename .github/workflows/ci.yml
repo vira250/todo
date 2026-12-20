@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-test-and-push:
+  build-test-and-package:
     name: Build, Test, Scan & Push Docker Image
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -54,18 +54,16 @@ jobs:
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3
-        continue-on-error: true
+        with:
+          category: "/language:java-kotlin"
 
       - name: Upload Application JAR Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: application-jar
+          name: backend-jar
           path: "**/target/*.jar"
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
-
-      - name: Verify JAR artifact exists
-        run: ls -la target/*.jar
 
       - name: Create Dockerfile if not present
         run: |
@@ -80,9 +78,7 @@ jobs:
           fi
 
       - name: Lowercase image name for GHCR
-        env:
-          REPO: ${{ github.repository }}
-        run: echo "IMAGE_NAME=ghcr.io/$(echo "$REPO" | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+        run: echo "IMAGE_NAME=ghcr.io/$(echo ${{ github.repository }} | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
 
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
